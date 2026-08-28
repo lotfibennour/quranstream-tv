@@ -1,0 +1,574 @@
+/*
+ * Phone layout for the setup screen, from the mockup's phone artboard.
+ *
+ * Sizes here are `px`, not the `rem` that tv.css uses. That is deliberate and
+ * it is the whole reason this file exists separately: tv.css redefines the
+ * root font-size as one pixel of a 1920x1080 artboard scaled to fit, so a
+ * `44rem` heading is 44 artboard pixels — correct on a TV, roughly 9 real
+ * pixels on a phone. A phone must not scale a TV layout down; it needs its own
+ * layout at real sizes. So this file never uses rem, and tv.css's :root rule
+ * is left alone rather than overridden, because the player still renders its
+ * design through that same scaling when playback starts.
+ */
+
+/*
+ * The shell: the two panes above, the tab bar below.
+ *
+ * `position: fixed` lives here now rather than on each screen. The screens
+ * used to pin themselves to the viewport, which would put them over the tab
+ * bar; they now fill whatever the shell gives them.
+ */
+.ph-home {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+/*
+ * One tab's contents. Both panes exist at once and the inactive one is
+ * `hidden`, so this must not force display on a hidden element — hence the
+ * `:not([hidden])`, which a bare `display: flex` would override.
+ */
+.ph-pane:not([hidden]) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * The bottom tab bar.
+ *
+ * Above the gesture inset rather than behind it: on a phone with a home
+ * indicator the last few pixels are not reliably tappable, and a tab you have
+ * to reach twice for is worse than one sitting slightly higher.
+ */
+.ph-tabbar {
+  flex: none;
+  display: flex;
+  border-top: 1px solid var(--card-bd);
+  background: var(--bg);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.ph-tabbtn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  /* 56px is Android's own bottom-navigation height, minus the label's line. */
+  padding: 8px 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
+
+.ph-tabbtn--on {
+  color: var(--gold);
+}
+
+.ph-tabicon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.ph-setup {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(600px 400px at 12% -5%, #1b1136 0%, transparent 60%),
+    radial-gradient(500px 380px at 90% 8%, #0f1b2e 0%, transparent 55%), var(--bg);
+}
+
+/*
+ * The title, scrolling with the content rather than pinned.
+ *
+ * Nothing passes underneath it, so it needs no opaque backing — on a phone the
+ * list is what matters and a permanent strip of chrome is not worth the height.
+ *
+ * The safe-area inset resolves to 0 unless the page opts into drawing under
+ * the system bars, which this one does not — the 12px is what actually clears
+ * the status bar, and the inset only adds to it on a device that reports one.
+ */
+.ph-head {
+  /* The shell clears the status bar now, so this is plain spacing. */
+  padding: 12px 0 16px;
+}
+
+.ph-head h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* The only scroller. The title scrolls inside it; Start sits below it and
+   stays put, so it is reachable without scrolling 114 surahs back down. */
+.ph-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  /* No top padding: the title supplies its own, and it scrolls in here. */
+  padding: 0 20px 16px;
+}
+
+.ph-step {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin: 24px 0 12px;
+}
+
+.ph-head + .ph-step {
+  margin-top: 0;
+}
+
+/* Reciters: a horizontal rail. */
+.ph-rail {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  /* Bleeds to the screen edges so the rail reads as scrollable rather than
+     as a row that happens to be clipped. */
+  margin: 0 -20px;
+  padding-left: 20px;
+  padding-right: 20px;
+  scroll-snap-type: x proximity;
+}
+
+.ph-chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 999px;
+  min-height: 56px;
+  cursor: pointer;
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  scroll-snap-align: start;
+}
+
+.ph-chip--on {
+  background: var(--card-bg-on);
+  border-color: var(--gold);
+}
+
+.ph-chip-av {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  flex: none;
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0 2px,
+    transparent 2px 9px
+  );
+}
+
+.ph-chip-name {
+  display: block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ph-chip-meta {
+  display: block;
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+.ph-chip--on .ph-chip-meta {
+  color: var(--gold);
+}
+
+/* Surahs: a vertical list. */
+.ph-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/*
+ * The surah row keeps its layout in both directions.
+ *
+ * Number badge at the left edge, the Latin name and its ayah count beside it,
+ * the Arabic name at the right. Mirroring it in Arabic put the badge on the
+ * RIGHT — which is where the Arabic name already is — so the row lost the
+ * column of numbers a 114-item list is scanned by, and gained two names at
+ * the same edge.
+ *
+ * `direction: ltr` rather than `flex-direction: row-reverse`: the children are
+ * laid out left to right whatever the document does, and each still renders
+ * its own text in its own direction. The Arabic name carries `dir="rtl"` in
+ * the markup for exactly that reason.
+ */
+.ph-row {
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  min-height: 60px;
+  cursor: pointer;
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  width: 100%;
+}
+
+.ph-row--on {
+  background: var(--card-bg-on);
+  border-color: var(--gold);
+}
+
+.ph-row-l {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ph-num {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 11px;
+  border: 1.5px solid var(--card-bd);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ph-row--on .ph-num {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.ph-row-name {
+  display: block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ph-row-meta {
+  display: block;
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 3px;
+}
+
+/* The bundled Arabic face — the system one cannot be assumed to place the
+   marks correctly, same reasoning as tv.css. */
+.ph-row-ar {
+  font-family: 'UthmanicHafs', serif;
+  font-size: 20px;
+  color: var(--muted);
+  flex: none;
+}
+
+.ph-row--on .ph-row-ar {
+  color: var(--gold);
+}
+
+/* Designs: a three-up grid of swatches. */
+.ph-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.ph-card {
+  border-radius: 16px;
+  padding: 12px;
+  cursor: pointer;
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  /* The long-press that removes an imported design must not also raise the
+     webview's own text-selection callout. */
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.ph-card--on {
+  background: var(--card-bg-on);
+  border-color: var(--gold);
+}
+
+.ph-swatch {
+  display: block;
+  width: 100%;
+  height: 56px;
+  border-radius: 11px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(135deg, #2a1f4a, #0f1b2e);
+}
+
+.ph-card-name {
+  display: block;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.3;
+}
+
+.ph-card-meta {
+  display: block;
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 3px;
+}
+
+.ph-import {
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: transparent;
+  border: 1px dashed var(--card-bd);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ph-import:disabled {
+  opacity: 0.6;
+}
+
+.ph-import-error {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #ff9b9b;
+  line-height: 1.5;
+}
+
+.ph-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ph-pill {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ph-pill--on {
+  background: var(--card-bg-on);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.ph-summary {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px dashed rgba(233, 195, 73, 0.4);
+  background: rgba(233, 195, 73, 0.06);
+  font-size: 13px;
+  color: #c9c2d1;
+  line-height: 1.6;
+}
+
+.ph-summary b {
+  color: var(--gold);
+}
+
+.ph-foot {
+  flex: none;
+  padding: 12px 20px 14px;
+  /* Lifts the button clear of the content scrolling under it. */
+  background: linear-gradient(to top, var(--bg) 60%, transparent);
+}
+
+.ph-start {
+  width: 100%;
+  height: 56px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2b2100;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.ph-msg {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/*
+ * The gesture layer on the play screen.
+ *
+ * Invisible by design: it draws nothing and only exists to catch pointers over
+ * the whole panel. The design underneath is the picture, and the toast reports
+ * what a gesture did, so there is no control to render.
+ *
+ * `touch-action: none` so the webview does not claim the horizontal drag as a
+ * scroll or a back-navigation before the swipe is recognised.
+ */
+.ph-gestures {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  touch-action: none;
+}
+
+/*
+ * The interface language, in the header beside the app name.
+ *
+ * Each option is written in its OWN script — العربية, not "Arabic" — which is
+ * how someone finds theirs without first reading a list in a language they do
+ * not have. Four short names fit on one row, so a row beats a select that
+ * hides them all behind a tap.
+ */
+.ph-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ph-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.ph-lang {
+  padding: 5px 9px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  border-radius: 999px;
+}
+
+.ph-lang--on {
+  color: var(--bg);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+/*
+ * Where in the surah to begin.
+ *
+ * Steppers AND a number field: one tap at a time is right for nudging to the
+ * next verse and hopeless for reaching verse 200 of Al-Baqarah, and typing is
+ * the reverse. Both cost one row together.
+ */
+.ph-ayah {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ph-ayah-btn {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--fg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  border-radius: 11px;
+}
+
+.ph-ayah-btn:disabled {
+  opacity: 0.35;
+}
+
+.ph-ayah-num {
+  width: 72px;
+  flex: none;
+  height: 42px;
+  padding: 0 6px;
+  font-size: 16px;
+  text-align: center;
+  color: var(--fg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  border-radius: 11px;
+  /* The spinners duplicate the buttons either side and cost width. */
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.ph-ayah-num::-webkit-outer-spin-button,
+.ph-ayah-num::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.ph-ayah-of {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+/* Pushed to the far end, so it does not sit against the count it undoes. */
+.ph-ayah-reset {
+  margin-inline-start: auto;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--gold);
+  background: none;
+  border: 0;
+}

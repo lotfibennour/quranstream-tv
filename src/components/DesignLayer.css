@@ -1,0 +1,95 @@
+/*
+ * Editing chrome for a design element, sized for a thumb.
+ *
+ * Everything is in `calc(... * var(--inv-zoom))`, where --inv-zoom is 1/zoom
+ * set by the stage. The canvas is scaled by a CSS transform, so a plain 10px
+ * handle would render at under 4px at the zoom a 1920-wide canvas takes on a
+ * phone. Dividing by the zoom keeps the chrome a constant SCREEN size while
+ * the design itself scales — zoom is a viewport property and never touches the
+ * design's numbers.
+ *
+ * px throughout, never rem: tv.css redefines the root font-size as one pixel
+ * of a scaled 1920x1080 artboard, so a rem here would be an artboard pixel
+ * rather than a screen one — the same trap phone.css documents.
+ *
+ * Handles are 22px against the desktop designer's 10. A mouse can hit 10px; a
+ * finger cannot, and the resize handle is the one control that has nowhere
+ * else to go.
+ */
+
+.design-layer {
+  position: absolute;
+  display: flex;
+  pointer-events: auto;
+  /* Touch drags the element rather than scrolling the screen under it. */
+  touch-action: none;
+  outline: calc(1px * var(--inv-zoom, 1)) dashed rgba(233, 195, 73, 0.45);
+  outline-offset: calc(2px * var(--inv-zoom, 1));
+}
+
+.design-layer-content {
+  /* Positioned so the element's panel layer can fill exactly this box. */
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/*
+ * An imported shape fills its box exactly.
+ *
+ * `fill` rather than `contain`, because the box IS the shape's geometry — the
+ * renderer draws the image into those same w/h with no letterboxing, so
+ * anything else would show a fit playback does not reproduce. "Fix aspect"
+ * corrects a stretched shape by changing the geometry, not by hiding it here.
+ */
+.design-shape {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+}
+
+.design-layer--selected {
+  outline: calc(2px * var(--inv-zoom, 1)) solid var(--gold);
+  background: rgba(233, 195, 73, 0.07);
+}
+
+.design-layer-label {
+  position: absolute;
+  top: calc(-20px * var(--inv-zoom, 1));
+  left: 0;
+  font-size: calc(11px * var(--inv-zoom, 1));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(5, 11, 31, 0.85);
+  padding: calc(2px * var(--inv-zoom, 1)) calc(6px * var(--inv-zoom, 1));
+  border-radius: calc(3px * var(--inv-zoom, 1));
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.design-handle {
+  position: absolute;
+  width: calc(22px * var(--inv-zoom, 1));
+  height: calc(22px * var(--inv-zoom, 1));
+  background: var(--gold);
+  border: calc(2px * var(--inv-zoom, 1)) solid rgba(5, 11, 31, 0.9);
+  border-radius: 50%;
+  touch-action: none;
+}
+
+/* Offsets are half the handle size, so each straddles its edge. */
+.design-handle--nw { top: calc(-11px * var(--inv-zoom, 1)); left: calc(-11px * var(--inv-zoom, 1)); }
+.design-handle--ne { top: calc(-11px * var(--inv-zoom, 1)); right: calc(-11px * var(--inv-zoom, 1)); }
+.design-handle--sw { bottom: calc(-11px * var(--inv-zoom, 1)); left: calc(-11px * var(--inv-zoom, 1)); }
+.design-handle--se { bottom: calc(-11px * var(--inv-zoom, 1)); right: calc(-11px * var(--inv-zoom, 1)); }
+
+.design-handle--n { top: calc(-11px * var(--inv-zoom, 1)); left: 50%; margin-left: calc(-11px * var(--inv-zoom, 1)); }
+.design-handle--s { bottom: calc(-11px * var(--inv-zoom, 1)); left: 50%; margin-left: calc(-11px * var(--inv-zoom, 1)); }
+.design-handle--w { left: calc(-11px * var(--inv-zoom, 1)); top: 50%; margin-top: calc(-11px * var(--inv-zoom, 1)); }
+.design-handle--e { right: calc(-11px * var(--inv-zoom, 1)); top: 50%; margin-top: calc(-11px * var(--inv-zoom, 1)); }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        The field the splash art sits on. White, because the artwork's own
+        border is white (#FFFFFF at all four corners) — a dark colour here
+        shows as a band around the art on any screen whose ratio does not
+        match, and tints the library's own splash window over it.
+    -->
+    <color name="splash_art_background">#FFFFFFFF</color>
+
+    <!--
+        How long the artwork stays up, in milliseconds, once the app is ready
+        to draw. The splash otherwise lasts only as long as startup does —
+        about 400ms on a current phone, too brief to read.
+    -->
+    <integer name="splash_hold_ms">2500</integer>
+</resources>

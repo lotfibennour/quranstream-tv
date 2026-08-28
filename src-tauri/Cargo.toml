@@ -1,0 +1,45 @@
+[package]
+name = "quranstream-tv"
+version = "0.1.0"
+description = "QuranStream for Android TV — choose a recitation and watch it"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+# Tauri's mobile convention: the app is a lib the generated Android project
+# links against. `main.rs` exists only so the same crate can be run on a
+# desktop for development.
+name = "quranstream_tv_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# No plugins, and no features beyond the default webview.
+#
+# The desktop app pulls in tray-icon, opener and dialog because it manages a
+# Node server, a tray menu and a folder picker. None of that exists here: this
+# app is a webview over bundled files, and every line of logic is in the
+# frontend. Adding a plugin would be adding a permission to audit for nothing.
+tauri = { version = "2", features = [] }
+
+[features]
+# Used by `tauri dev`; do not remove.
+custom-protocol = ["tauri/custom-protocol"]
+
+# Debug symbols are most of the library.
+#
+# The armv7 debug build came out at 146MB, and `llvm-strip --strip-debug` on
+# that file leaves 53MB — the rest is DWARF a TV will never read. It made the
+# APK 297MB, which would not install on the Mi Box 4 this targets: those boxes
+# ship 8GB and run at 90% full.
+#
+# A panic still names the failing crate, just not the line. Every line of logic
+# in this app is in the frontend anyway, and its errors come through the webview
+# console over `adb logcat`, untouched by this.
+[profile.dev]
+strip = "debuginfo"
+
+[profile.release]
+strip = "symbols"

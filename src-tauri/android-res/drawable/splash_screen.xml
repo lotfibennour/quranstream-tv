@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The launch background: the branded artwork, scaled to fill the window.
+
+    A plain <bitmap> rather than a <layer-list> wrapping one. The bitmap is
+    density-less (drawable-nodpi), so `gravity="fill"` here scales it to the
+    window instead of drawing it at its own pixel size — which on a 440dpi
+    phone would otherwise mean a 2.9x blow-up.
+
+    `splash.png` resolves per device: -port-nodpi for phones, -sw600dp-nodpi
+    for tablets, -land-nodpi (the square art) for landscape and TV boxes, with
+    the bare -nodpi copy as the default lint requires.
+-->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/splash"
+    android:gravity="fill" />

@@ -1,0 +1,90 @@
+/*
+ * The editable canvas and the space it floats in.
+ *
+ * px throughout, not rem — tv.css redefines the root font-size as one pixel of
+ * a scaled artboard, so a rem here would be an artboard pixel. Same rule as
+ * phone.css and DesignLayer.css.
+ */
+
+.de-frame {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Reads as a frame around the artwork rather than as page background. */
+  background: #07070c;
+  overflow: hidden;
+}
+
+.de-canvas {
+  position: relative;
+  /* Scaled about its centre, so it stays centred at any zoom. */
+  transform-origin: center center;
+  flex: none;
+  background: #000;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(233, 195, 73, 0.25);
+  /* Dragging an element must not scroll the sheet underneath it. */
+  touch-action: none;
+}
+
+.de-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Fill the canvas; a letterboxed source should still cover it. */
+  object-fit: cover;
+}
+
+.de-bg--empty {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 35%, #16295c 0%, transparent 65%),
+    #050b1f;
+}
+
+.de-dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/*
+ * Sample Arabic, pre-broken into the packer's lines.
+ *
+ * Each line is its own row so the browser cannot re-wrap it — the point is to
+ * show the breaks the renderer will produce, not the browser's.
+ */
+.de-sample {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/*
+ * One packed line: words laid out RTL with an explicit gap and no space
+ * glyphs, mirroring the renderer, which positions each word by its measured
+ * width plus WORD_GAP_EM. The font's own space would otherwise be added on
+ * top, and the same font size would fill a different width in each.
+ */
+.de-sample-line {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.de-sample-line > span {
+  white-space: nowrap;
+}
+
+/* A still wallpaper's frame, inside which its motion treatment animates. */
+.de-bg--still {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}

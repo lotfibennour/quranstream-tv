@@ -1,0 +1,372 @@
+/*
+ * The phone designer: canvas above, tabs and a control sheet below.
+ *
+ * px throughout, never rem — tv.css redefines the root font-size as one pixel
+ * of a scaled 1920x1080 artboard, so a rem here would be an artboard pixel
+ * rather than a screen one. Same rule, and the same reason, as phone.css.
+ */
+
+/*
+ * Fills the pane the shell gives it, rather than pinning itself to the
+ * viewport — which would put it over the tab bar.
+ */
+.dz {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.dz-msg {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.dz-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--card-bd);
+}
+
+.dz-back {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--fg);
+  background: none;
+  border: 0;
+}
+
+.dz-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  color: var(--fg);
+  background: none;
+  border: 0;
+  padding: 4px 0;
+}
+
+.dz-state {
+  flex: none;
+  font-size: 11px;
+  color: var(--dim);
+}
+
+/*
+ * The sheet is capped rather than sized to its contents: the canvas is what
+ * is being judged, so the controls may take at most half the screen even when
+ * a long panel section would happily fill it.
+ */
+.dz-sheet {
+  flex: none;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 10px 12px 14px;
+  border-top: 1px solid var(--card-bd);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.dz-sheet h3 {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.dz-sheet h3:first-child {
+  margin-top: 0;
+}
+
+.dz-tabs {
+  flex: none;
+  display: flex;
+}
+
+.dz-tab {
+  flex: 1;
+  padding: 11px 0;
+  font-size: 13px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.dz-tab--on {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+.dz-field {
+  display: block;
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dz-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dz-field input[type='range'] {
+  display: block;
+  width: 100%;
+  /* Comfortably grabbable; the browser default is a few pixels tall. */
+  height: 30px;
+  margin-top: 2px;
+}
+
+.dz-field input[type='color'] {
+  display: block;
+  width: 100%;
+  height: 38px;
+  margin-top: 4px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--card-bd);
+  border-radius: 6px;
+}
+
+.dz-field select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px;
+  font-size: 14px;
+  color: var(--fg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  border-radius: 6px;
+}
+
+.dz-fixed {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--fg);
+}
+
+.dz-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.dz-grid label {
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.dz-grid input {
+  width: 100%;
+  margin-top: 2px;
+  padding: 7px 4px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--fg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  border-radius: 6px;
+}
+
+.dz-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dz-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.dz-row input[type='color'] {
+  flex: 1;
+}
+
+.dz-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 11px 10px;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  border-radius: 8px;
+}
+
+.dz-btn:disabled {
+  opacity: 0.45;
+}
+
+.dz-link {
+  padding: 6px 8px;
+  font-size: 13px;
+  color: var(--gold);
+  background: none;
+  border: 0;
+}
+
+.dz-link:disabled {
+  opacity: 0.3;
+}
+
+.dz-hint {
+  margin: 4px 0 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+.dz-layer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 8px;
+  margin-bottom: 4px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  border-radius: 8px;
+}
+
+.dz-layer--on {
+  background: var(--card-bg-on);
+  border-color: var(--gold);
+}
+
+.dz-layer-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dz-fonts {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.dz-fonts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  font-size: 15px;
+  border-bottom: 1px solid var(--card-bd);
+}
+
+.dz-fonts em {
+  font-size: 11px;
+  font-style: normal;
+  color: var(--dim);
+}
+
+/*
+ * The preset picker: a grid of miniature panels.
+ *
+ * Three columns on a phone — wide enough that each swatch reads as a panel
+ * rather than a colour chip, narrow enough that a good number are visible
+ * without scrolling the sheet.
+ */
+.dz-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dz-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.dz-preset--on {
+  border-color: var(--gold);
+  background: var(--card-bg-on);
+  color: var(--fg);
+}
+
+/*
+ * A miniature of the panel itself, drawn with the preset's own gradient,
+ * border colour and corner radius — so choosing is done by looking at the
+ * thing rather than at a label. Border width and radius are capped, because a
+ * 3px rule and a 30px radius are proportionate on a 1630px panel and would
+ * swallow a 90px tile.
+ */
+.dz-preset-swatch {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-style: solid;
+  font-size: 15px;
+  /* The sample letters are the preset's label colour on its own ground, which
+     is the pairing the picker is actually promising. */
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.dz-preset-name {
+  font-size: 10px;
+  line-height: 1.25;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * The motion picker: one chip per effect.
+ *
+ * Wrapped chips rather than a select, so every option is visible at once —
+ * the point is to try them against the wallpaper, which a dropdown discourages.
+ */
+.dz-motions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.dz-motion {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--card-bg);
+  border: 1px solid var(--card-bd);
+  border-radius: 999px;
+}
+
+.dz-motion--on {
+  color: var(--bg);
+  background: var(--gold);
+  border-color: var(--gold);
+}

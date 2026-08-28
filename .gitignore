@@ -1,0 +1,16 @@
+node_modules
+dist
+
+# Generated Android project — recreated by `tauri android init`, and carrying
+# the signing key. Nothing here belongs in git.
+src-tauri/gen
+src-tauri/target
+
+# Signing key and its passwords. Losing upload-keystore.jks means the app can
+# never be updated on Play under the same listing — back it up off-machine.
+*.jks
+*.keystore
+keystore.properties
+
+.DS_Store
+*.local

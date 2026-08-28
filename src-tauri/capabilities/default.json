@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "description": "QuranStream TV. The frontend is bundled into the APK and reads its content from files beside it; the only thing it fetches over the network is the recitation audio, which an <audio> element streams directly and which needs no capability here.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

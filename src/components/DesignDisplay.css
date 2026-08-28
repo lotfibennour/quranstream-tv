@@ -1,0 +1,235 @@
+/*
+ * The display's canvas.
+ *
+ * A fixed-size canvas scaled by transform, exactly like the designer — so what
+ * is on screen is a scale model of the recording rather than a re-derivation
+ * of it. Letterbox bars fall wherever the window's aspect ratio is surplus.
+ */
+
+.dd-frame {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  overflow: hidden;
+}
+
+/*
+ * The background, zoomed until it fills the display.
+ *
+ * The canvas is contain-fit and must stay that way — it is a scale model of
+ * the recording, so cropping it would move the scripture and re-break its
+ * lines. That leaves bars wherever the panel's aspect differs from the
+ * design's, which on a phone in landscape is most of the screen.
+ *
+ * So the background alone is scaled up, by `--dd-fill` — the factor that takes
+ * the contain-fitted canvas out to cover the frame, computed in the component
+ * because only it knows both rectangles. The video keeps its own aspect and is
+ * cropped by the frame, exactly like a media player's zoom-to-fill; everything
+ * else on the canvas stays where the design put it.
+ */
+.dd-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(var(--dd-fill, 1));
+  transform-origin: center center;
+  /* Decorative: the canvas above it carries everything that is read. */
+  pointer-events: none;
+}
+
+.dd-canvas {
+  position: relative;
+  flex: none;
+  transform-origin: center center;
+  /*
+   * Transparent, not black: the filling background is painted on the frame
+   * behind this element, and an opaque canvas would hide the very part of it
+   * that covers the screen. Only matters when there is a video — a design
+   * without one paints its own gradient inside these bounds.
+   */
+  background: transparent;
+  overflow: hidden;
+
+  /*
+   * Composite the scale on the GPU instead of re-rasterizing at it.
+   *
+   * The canvas is laid out at the design's own 1920x1080 and scaled to fit.
+   * On a TV that reports 960x540 CSS pixels at dpr 2 — which the Mi Box 4
+   * does — Chromium was rasterizing tiles for 1920x1080 at 2x, i.e. 3840x2160
+   * worth of pixels, to fill a 960x540 area. That exhausts the tile budget on
+   * a 2GB box: "tile memory limits exceeded, some content may not draw", and
+   * the picture freezes or goes blank after a while.
+   *
+   * Promoting the element to its own layer means the raster happens once at
+   * layer size and the scale is a GPU transform, which is what the transform
+   * was always meant to be.
+   */
+  will-change: transform;
+}
+
+.dd-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /*
+   * A <video> paints nothing until its first frame decodes, and on a TV that
+   * is a second or two of whatever is behind it — a grey flash before the
+   * design appears. The poster covers exactly that gap; this background is the
+   * fallback for a design that has no poster.
+   */
+  background: #050b1f;
+}
+
+/*
+ * The canvas's copy, when the frame is already showing the filling one.
+ *
+ * Kept mounted rather than removed: its `playing` event is what releases the
+ * loading gate, so dropping it would leave the spinner up for good. Invisible
+ * because the frame's copy is the picture; it costs one extra decode, which is
+ * the price of a gate that is known to fire.
+ */
+.dd-bg--behind {
+  opacity: 0;
+}
+
+.dd-bg--empty {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 35%, #16295c 0%, transparent 65%),
+    #050b1f;
+}
+
+/*
+ * The background's dim.
+ *
+ * Used in two places, and `inset: 0` is what makes one rule serve both: over
+ * the whole frame when there is a video (which is scaled to cover the frame,
+ * past the canvas bounds), and inside the canvas for a design whose gradient
+ * is painted there. Whichever it is a child of, it covers exactly that.
+ */
+.dd-dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dd-el {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/*
+ * Imported image shapes, positioned in canvas pixels exactly like
+ * elements. Not interactive — the display edits nothing.
+ */
+.dd-shape {
+  position: absolute;
+  pointer-events: none;
+}
+
+/*
+ * `fill` rather than `contain`, matching the designer and the renderer: the box
+ * IS the shape's geometry, and the recording draws the image into those same
+ * w/h with no letterboxing. Anything else would show a fit the recording does
+ * not reproduce.
+ */
+.dd-shape-img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+}
+
+/* Words are laid out RTL with the same 0.32em gap the renderer draws. */
+.dd-line {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.32em;
+  width: 100%;
+}
+
+.dd-word {
+  white-space: nowrap;
+  transition: color 220ms ease-out, text-shadow 220ms ease-out;
+}
+
+.dd-word.is-active {
+  /* Matches the renderer's slight lift of the active word. */
+  transform: translateY(-0.035em);
+}
+
+/*
+ * The translation's drift viewport.
+ *
+ * Fills the element's text area and clips; the inner block is moved by a
+ * transform, never by scrollTop — see TranslationDrift for why. The soft top
+ * and bottom edges are a mask rather than an overlaid gradient, because the
+ * element sits over video and a solid strip would have to match a backdrop
+ * that changes every frame.
+ */
+.dd-drift {
+  /*
+   * A block that fills its wrapper's width and is capped to the ELEMENT'S
+   * height, which is what gives `overflow: hidden` something to clip against.
+   *
+   * The cap has to be stated. The wrapper is a plain inline span when the
+   * element carries no panel, so it imposes no height of its own — the
+   * viewport simply grew to its content, nothing ever overflowed, and the
+   * drift never moved. `--dd-el-h` is set per element by the component, in
+   * canvas pixels, exactly like every other number in a design.
+   */
+  display: block;
+  width: 100%;
+  max-height: var(--dd-el-h, 100%);
+  overflow: hidden;
+
+  /* Roughly one line, so a line is fully legible by the time it clears. */
+  --dd-fade: 18%;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--dd-fade),
+    #000 calc(100% - var(--dd-fade)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--dd-fade),
+    #000 calc(100% - var(--dd-fade)),
+    transparent 100%
+  );
+}
+
+/*
+ * The moving block. `will-change` keeps it on its own compositor layer, so a
+ * sub-pixel translate does not repaint the text every frame.
+ */
+.dd-drift-inner {
+  display: block;
+  will-change: transform;
+}
+
+/*
+ * A still wallpaper's frame-filling copy.
+ *
+ * The video version scales itself with `transform`, but a still's motion
+ * treatments animate that same property — so the wrapper holds the position
+ * and `BackgroundMotion` is handed `fill` to fold into its own transform.
+ */
+.dd-fill--still {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}

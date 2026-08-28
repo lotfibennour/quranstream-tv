@@ -1,0 +1,57 @@
+KFGQPC Uthmanic Hafs (UthmanicHafs1Ver18)
+
+Source: https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/
+Official CDN referenced by the Quran Foundation font-rendering guide:
+https://api-docs.quran.foundation/docs/tutorials/fonts/font-rendering/
+
+Copyright (c) King Fahd Glorious Quran Printing Complex (KFGQPC),
+AlMadinah AlMunawarrah, Kingdom of Saudi Arabia. All Rights Reserved.
+
+The KFGQPC end-user license grants Use, Copy and Distribute free of cost,
+and PROHIBITS modification. Accordingly this file is bundled verbatim: it is
+not subsetted, re-encoded, or altered in any way.
+
+----------------------------------------------------------------------
+WHY THIS SPECIFIC BUILD
+----------------------------------------------------------------------
+
+Do not replace this with a "KFGQPC Uthmanic Script HAFS" file from a font
+aggregator site. That widely mirrored build contains 171 placeholder glyphs
+which are all composite copies of a single ornament (U+0600 ARABIC NUMBER
+SIGN, 13 contours, bbox 96,-210..1351,1045). Two of them occur constantly in
+Quranic text and render as a stray circle beside or inside the word:
+
+    U+06DF  ARABIC SMALL HIGH ROUNDED ZERO   396 occurrences in Al-Baqarah
+    U+06ED  ARABIC SMALL LOW MEEM            339 occurrences in Al-Baqarah
+
+This official Ver18 build has real outlines for every codepoint the API's
+`text_qpc_hafs` field uses — verified 76/76, zero unmapped, zero placeholders.
+
+Pair this font with `text_qpc_hafs`, not `text_uthmani`; the two encode marks
+differently and only the former matches this font's glyph coverage.
+
+
+======================================================================
+Aref Ruqaa (aref-ruqaa-regular.woff2)
+======================================================================
+
+SIL Open Font License, Version 1.1 — https://scripts.sil.org/OFL
+Free to use, study, modify and redistribute. Bundled here as the display
+face for surah and reciter names.
+
+
+======================================================================
+DecoType Thuluth III — INTENTIONALLY NOT BUNDLED
+======================================================================
+
+© Copyright 1992-1998 DecoType, "MS Office Edition", created by Thomas Milo.
+The file carries NO license text, and the aggregator distributing it states
+its license status is unknown.
+
+It is a commercial font bundled with MS Office; that license covers use with
+the product, not redistribution. Serving it from this app would redistribute
+it to every visitor.
+
+It is therefore referenced via `local()` only (see src/styles/fonts.css):
+it renders for users who already have it installed, and everyone else falls
+back to Aref Ruqaa. Do not add it to this directory.

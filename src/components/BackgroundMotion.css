@@ -1,0 +1,191 @@
+/*
+ * Moving treatments for a still wallpaper.
+ *
+ * Every duration here is measured in tens of seconds. That is the point: the
+ * eye must never catch these moving, only register afterwards that the picture
+ * is alive. Anything that reads as animation while you are reading scripture
+ * is competing with it.
+ *
+ * Only `transform` and `opacity` are animated — the two properties a browser
+ * composites without re-rasterising — because a TV box has no headroom and the
+ * recitation must not stutter for a decoration.
+ *
+ * `--bgm-amount` (how far) and `--bgm-seconds` (how slow) come from the
+ * component, scaled by the design's strength. `--bgm-fill` is the extra scale
+ * that covers a panel whose aspect differs from the canvas, and every keyframe
+ * multiplies by it rather than replacing it — otherwise turning motion on
+ * would snap a filled background back to letterboxed.
+ */
+
+.bgm-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+  /* Its own layer, so the compositor animates it without touching the rest. */
+  will-change: transform;
+}
+
+.bgm-canvas,
+.bgm-beams,
+.bgm-glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/*
+ * A slow push in.
+ *
+ * Ends where it began rather than running one way forever: an alternating
+ * cycle can drift for hours without ever reaching a scale that turns the
+ * photograph to mush.
+ */
+@keyframes bgm-zoom-in {
+  from {
+    transform: scale(var(--bgm-fill, 1));
+  }
+  to {
+    transform: scale(calc(var(--bgm-fill, 1) * (1 + var(--bgm-amount))));
+  }
+}
+
+@keyframes bgm-zoom-out {
+  from {
+    transform: scale(calc(var(--bgm-fill, 1) * (1 + var(--bgm-amount))));
+  }
+  to {
+    transform: scale(var(--bgm-fill, 1));
+  }
+}
+
+/*
+ * In and out on one long cycle, easing at both ends so it never visibly
+ * reverses — the moment of reversal is what gives a zoom away.
+ */
+@keyframes bgm-breathe {
+  0%,
+  100% {
+    transform: scale(var(--bgm-fill, 1));
+  }
+  50% {
+    transform: scale(calc(var(--bgm-fill, 1) * (1 + var(--bgm-amount))));
+  }
+}
+
+/*
+ * A lateral drift.
+ *
+ * Zoomed in slightly first, so there is frame to move across — panning an
+ * image at its exact size would expose the edge.
+ */
+@keyframes bgm-pan {
+  0%,
+  100% {
+    transform: scale(calc(var(--bgm-fill, 1) * (1 + var(--bgm-amount))))
+      translateX(calc(var(--bgm-amount) * -18%));
+  }
+  50% {
+    transform: scale(calc(var(--bgm-fill, 1) * (1 + var(--bgm-amount))))
+      translateX(calc(var(--bgm-amount) * 18%));
+  }
+}
+
+.bgm-img--zoom-in {
+  animation: bgm-zoom-in var(--bgm-seconds) ease-in-out infinite alternate;
+}
+
+.bgm-img--zoom-out {
+  animation: bgm-zoom-out var(--bgm-seconds) ease-in-out infinite alternate;
+}
+
+.bgm-img--breathe {
+  animation: bgm-breathe calc(var(--bgm-seconds) * 2) ease-in-out infinite;
+}
+
+.bgm-img--pan {
+  animation: bgm-pan calc(var(--bgm-seconds) * 2) ease-in-out infinite;
+}
+
+/*
+ * A light sweep, as if the sun moved past a window.
+ *
+ * A wide, very soft band at a shallow angle. `screen` so it lifts the picture
+ * underneath rather than laying a grey film over it — a plain white gradient
+ * at low opacity fogs the image, while screen only brightens what is there.
+ *
+ * The band is far wider than the frame and travels most of its own width, so
+ * the leading and trailing edges are never both on screen. A visible edge is
+ * what turns a light sweep into a moving rectangle.
+ */
+@keyframes bgm-beams {
+  from {
+    transform: translateX(-55%) rotate(-14deg);
+  }
+  to {
+    transform: translateX(55%) rotate(-14deg);
+  }
+}
+
+.bgm-beams {
+  /* Oversized so a rotated band still covers the corners. */
+  inset: -40%;
+  width: 180%;
+  height: 180%;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 250, 235, calc(var(--bgm-amount) * 1.6)) 44%,
+    rgba(255, 252, 244, calc(var(--bgm-amount) * 2.2)) 50%,
+    rgba(255, 250, 235, calc(var(--bgm-amount) * 1.6)) 56%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  animation: bgm-beams calc(var(--bgm-seconds) * 1.6) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/*
+ * The subtlest of these: a luminance wash that breathes.
+ *
+ * No movement at all, only a centred glow rising and falling. Reads as light
+ * changing rather than as anything animating, which is what makes it the one
+ * to reach for when the wallpaper is already busy.
+ */
+@keyframes bgm-glow {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.bgm-glow {
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 42%,
+    rgba(255, 245, 220, calc(var(--bgm-amount) * 1.4)) 0%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+  animation: bgm-glow calc(var(--bgm-seconds) * 1.4) ease-in-out infinite;
+  will-change: opacity;
+}
+
+/*
+ * Motion is decoration, and this is exactly what the setting asks to be spared
+ * — so every treatment stops and the wallpaper simply sits there. The canvas
+ * field checks the same query in JS and never starts its loop.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .bgm-img,
+  .bgm-beams,
+  .bgm-glow {
+    animation: none;
+  }
+}
