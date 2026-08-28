@@ -93,5 +93,14 @@ Quran text, translations and recitation timings from
 
 ## Licence
 
-MIT. The Quran text and the recitation audio are not covered by it — those
-remain under the terms of their respective sources.
+**GNU General Public License v3.0 or later** — see [LICENSE](LICENSE).
+
+This program is free software: you may redistribute it and modify it under the
+terms of the GPL as published by the Free Software Foundation, either version 3
+or (at your option) any later version. It is distributed in the hope that it
+will be useful, but **without any warranty** — without even the implied warranty
+of merchantability or fitness for a particular purpose.
+
+The Qur’an text, the translations and the recitation audio are not covered by
+this licence; they remain under the terms of their own sources
+([Quran.com](https://quran.com)).
