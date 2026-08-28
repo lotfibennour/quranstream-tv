@@ -54,72 +54,172 @@ document.getElementById('lang-toggle')?.addEventListener('click', () => {
 });
 
 /*
- * The design presets, taken from src/design/presets.ts so the site shows the
- * real thing: [id, Arabic name, English name, panel colour, border colour,
- * body-text colour].
+ * The presets come from presets.js, generated out of src/design/presets.ts —
+ * the app's own data, panel styling and text colours included.
  */
-const PRESETS = [
-  ['midnight-gold', 'ذهبُ الليل', 'Midnight Gold', '#151467', '#d4af5f', '#fdf6e3'],
-  ['obsidian', 'السَّبَج', 'Obsidian', '#0b0d12', '#c8a24a', '#fdf6e3'],
-  ['desert-night', 'ليلُ الصحراء', 'Desert Night', '#1d1508', '#c9a227', '#f3e7c9'],
-  ['kaaba', 'الكعبة', 'Kaaba', '#0a0a0c', '#b8912f', '#f5efe0'],
-  ['sepia', 'بُنّيّ', 'Sepia', '#2b2118', '#a9803f', '#f0e2cc'],
-  ['bronze', 'برونز', 'Bronze', '#241a12', '#a2703a', '#f2e6d6'],
-  ['emerald', 'زُمرّد', 'Emerald', '#06281f', '#4ea87e', '#eaf6f0'],
-  ['sapphire', 'ياقوت أزرق', 'Sapphire', '#0a1c3d', '#5b8ede', '#eaf1ff'],
-  ['plum', 'برقوق', 'Plum', '#221033', '#a173c7', '#f4ecfb'],
-  ['garnet', 'عقيق', 'Garnet', '#2a0a11', '#c05563', '#fbeaed'],
-  ['deep-teal', 'أزرقُ عميق', 'Deep Teal', '#03212a', '#3f9fb0', '#eaf6f8'],
-  ['forest', 'غابة', 'Forest', '#101c11', '#6f9d5c', '#eef6ea'],
-  ['dusk', 'غَسَق', 'Dusk', '#1b1035', '#3d1f4d', '#f0eaf7'],
-  ['dawn', 'فَجْر', 'Dawn', '#2a1526', '#5c2f2a', '#f9ecec'],
-  ['ocean', 'محيط', 'Ocean', '#04182e', '#0d3a52', '#e8f1f8'],
-  ['ember', 'جَمْر', 'Ember', '#1c0a06', '#4d1a0d', '#f8e9e2'],
-  ['aurora', 'شَفَق', 'Aurora', '#04231f', '#123a52', '#e9f5f2'],
-  ['royal', 'مَلَكيّ', 'Royal', '#0d1338', '#2a1b5e', '#eceaf8'],
-  ['sandstone', 'حَجَرٌ رمليّ', 'Sandstone', '#2e2318', '#59422a', '#f4ebdd'],
-  ['nightfall', 'مَغيب', 'Nightfall', '#01060f', '#0b1b33', '#e6ecf5'],
-  ['jade-fade', 'يَشْم', 'Jade Fade', '#041a16', '#0d3329', '#e8f4f0'],
-  ['parchment', 'رَقّ', 'Parchment', '#f2e8d5', '#8a6d3f', '#3a2f1c'],
-  ['porcelain', 'خَزَف', 'Porcelain', '#eef2f6', '#6d8296', '#243240'],
-  ['mist', 'ضَباب', 'Mist', '#eef3f6', '#7d8f9c', '#26333b'],
-  ['hairline', 'خيطٌ رفيع', 'Hairline', '#1a1a1a', '#fdf6e3', '#fdf6e3'],
-  ['gold-rule', 'حَدٌّ ذهبيّ', 'Gold Rule', '#1a1a1a', '#d4af5f', '#fdf6e3'],
-  ['scrim', 'حِجاب', 'Scrim', '#000000', '#3a3a3a', '#f0f0f0'],
-  ['dashed', 'مُتَقطِّع', 'Dashed', '#0c0f16', '#cbb173', '#f3eddd'],
-  ['pill', 'مُستَدير', 'Pill', '#12161f', '#8e97a8', '#eef1f6'],
-  ['lifted', 'مَرفوع', 'Lifted', '#141822', '#2f3648', '#eceff5'],
-];
+const PRESETS = window.PRESETS ?? [];
 
 /** A short phrase of Qur'anic text, so each swatch shows real scripture. */
 const SAMPLE = 'بِسْمِ اللَّهِ';
 
+/*
+ * The preview's contents: the opening of al-Fatihah, the reciter and the surah,
+ * exactly the four things the app puts on screen. The middle word carries the
+ * highlight, which is what the app does at the instant it is recited.
+ */
+const PREVIEW = {
+  reciter: { ar: 'مشاري راشد العفاسي', en: 'Mishary Rashid Alafasy' },
+  surah: { ar: 'الفاتحة', en: 'Al-Fatihah' },
+  arabicBefore: 'الْحَمْدُ ',
+  arabicWord: 'لِلَّهِ',
+  arabicAfter: ' رَبِّ الْعَالَمِينَ',
+  translation: {
+    ar: 'الحمد لله رب العالمين',
+    en: 'All praise is due to Allah, Lord of the worlds',
+  },
+};
+
+/** `#rrggbb` plus an alpha, as the rgba() the panel fill needs. */
+function rgba(hex, alpha) {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.replace(/./g, (c) => c + c) : h, 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+/**
+ * Paint one preset onto the preview.
+ *
+ * Panels are drawn the way the app draws them: the fill at the preset's own
+ * opacity, its border colour and width, its corner radius — all scaled to the
+ * preview, since the app's numbers are pixels against a 1920-wide canvas.
+ */
+function showPreset(p) {
+  const stage = document.getElementById('preview');
+  if (!stage || !p) return;
+
+  const { panel, text } = p;
+  const els = {
+    reciter: document.getElementById('pv-reciter'),
+    surah: document.getElementById('pv-surah'),
+    arabic: document.getElementById('pv-arabic'),
+    translation: document.getElementById('pv-translation'),
+  };
+
+  // Panel geometry is authored against 1920px wide; the preview is narrower, so
+  // radius and border shrink by the same ratio the layout already does in CSS.
+  const k = stage.clientWidth / 1920;
+  const radius = `${Math.max(2, (panel.cornerRadius ?? 18) * k)}px`;
+  const border = `${Math.max(1, (panel.borderWidth ?? 2) * k)}px ${
+    panel.borderStyle === 'dashed' ? 'dashed' : 'solid'
+  } ${panel.borderColor}`;
+
+  /*
+   * The panel's opacity belongs to its FILL, not to the element: the app draws
+   * a translucent plate with fully opaque text on top. Setting `opacity` on the
+   * box would fade the scripture with it, so the alpha goes into the colour.
+   */
+  const alpha = panel.opacity ?? 0.85;
+  const fill = panel.gradient
+    ? `linear-gradient(${90 - panel.gradient.angle}deg, ${rgba(panel.gradient.from, alpha)}, ${rgba(panel.gradient.to, alpha)})`
+    : rgba(panel.fill, alpha);
+
+  for (const el of Object.values(els)) {
+    if (!el) continue;
+    el.style.background = fill;
+    el.style.border = border;
+    el.style.borderRadius = radius;
+  }
+
+  if (els.reciter) els.reciter.style.color = text.label;
+  if (els.surah) els.surah.style.color = text.label;
+  if (els.arabic) els.arabic.style.color = text.body;
+  if (els.translation) els.translation.style.color = text.translation;
+  stage.style.setProperty('--pv-highlight', text.highlight);
+
+  fillPreviewText();
+}
+
+/** The words themselves, in whichever language is showing. */
+function fillPreviewText() {
+  const lang = document.documentElement.lang === 'en' ? 'en' : 'ar';
+  const set = (id, html) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  };
+  set('pv-reciter', PREVIEW.reciter[lang]);
+  set('pv-surah', PREVIEW.surah[lang]);
+  set(
+    'pv-arabic',
+    `<span>${PREVIEW.arabicBefore}<span class="pv-word-on">${PREVIEW.arabicWord}</span>${PREVIEW.arabicAfter}</span>`
+  );
+  set('pv-translation', PREVIEW.translation[lang]);
+}
+
+/** Build the grid, and wire each card to the preview. */
 const grid = document.getElementById('preset-grid');
+let chosen = PRESETS[0];
+
 if (grid) {
   const frag = document.createDocumentFragment();
 
-  for (const [id, ar, en, panel, border, body] of PRESETS) {
-    const card = document.createElement('div');
+  for (const p of PRESETS) {
+    // A button, not a div: choosing a design is an action, and this way it is
+    // reachable by keyboard and announced as pressable.
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'preset';
-    card.id = `preset-${id}`;
+    card.id = `preset-${p.id}`;
+    card.setAttribute('aria-pressed', String(p === chosen));
 
-    const swatch = document.createElement('div');
+    const swatch = document.createElement('span');
     swatch.className = 'preset-swatch';
-    swatch.style.background = panel;
-    swatch.style.color = body;
-    // The preset's border colour drawn as the app draws it: an inset rule.
-    swatch.style.boxShadow = `inset 0 0 0 2px ${border}`;
+    swatch.style.background = p.panel.gradient
+      ? `linear-gradient(${90 - p.panel.gradient.angle}deg, ${p.panel.gradient.from}, ${p.panel.gradient.to})`
+      : p.panel.fill;
+    swatch.style.color = p.text.body;
+    swatch.style.boxShadow = `inset 0 0 0 2px ${p.panel.borderColor}`;
     swatch.textContent = SAMPLE;
 
     const name = document.createElement('span');
     name.className = 'preset-name';
-    name.dataset.ar = ar;
-    name.dataset.en = en;
-    name.textContent = current === 'ar' ? ar : en;
+    name.dataset.ar = p.nameAr;
+    name.dataset.en = p.name;
+    name.textContent = current === 'ar' ? p.nameAr : p.name;
 
     card.append(swatch, name);
+    card.addEventListener('click', () => {
+      chosen = p;
+      for (const el of grid.querySelectorAll('.preset')) el.setAttribute('aria-pressed', 'false');
+      card.setAttribute('aria-pressed', 'true');
+      showPreset(p);
+      updateCaption();
+    });
+
     frag.append(card);
   }
 
   grid.append(frag);
 }
+
+function updateCaption() {
+  const el = document.getElementById('preview-caption');
+  if (!el || !chosen) return;
+  const lang = document.documentElement.lang === 'en' ? 'en' : 'ar';
+  el.textContent =
+    lang === 'ar'
+      ? `التصميم المعروض: ${chosen.nameAr} — اختر أيَّ تصميمٍ أدناه`
+      : `Showing: ${chosen.name} — pick any design below`;
+}
+
+showPreset(chosen);
+updateCaption();
+
+// Language changes rewrite the preview's own words and caption too.
+document.getElementById('lang-toggle')?.addEventListener('click', () => {
+  fillPreviewText();
+  updateCaption();
+});
+
+// The panel radius and border are sized from the stage's width, so a resize
+// has to redraw them.
+addEventListener('resize', () => showPreset(chosen));

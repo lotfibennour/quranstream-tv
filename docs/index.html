@@ -97,8 +97,27 @@
 
 <section id="presets" class="section">
   <h2 class="section-title" data-ar="ثلاثون تصميمًا" data-en="Thirty designs"></h2>
-  <p class="section-lede" data-ar="لكلِّ تصميمٍ لوحُه وحدُّه ولونُ نصِّه. اخترْ ما يناسب شاشتك، أو عدِّلْه كما تشاء."
-                          data-en="Each with its own panel, border and text colour. Pick what suits your screen, or adjust it yourself."></p>
+  <p class="section-lede" data-ar="اخترْ تصميمًا لتراه على الشاشة في الحال. لكلِّ واحدٍ لوحُه وحدُّه ولونُ نصِّه."
+                          data-en="Pick a design and see it on the screen at once. Each has its own panel, border and text colour."></p>
+
+  <!--
+    The live preview: the app's own display, drawn at 1920x1080 and scaled to
+    fit. The panels, their positions and every colour come from the real preset
+    data in presets.js, so what is shown here is what the app puts on screen.
+  -->
+  <div class="preview-stage">
+    <div class="preview-canvas" id="preview">
+      <video class="preview-bg" src="media/bg-masjid.mp4" poster="media/preview.jpg"
+             autoplay loop muted playsinline></video>
+      <div class="preview-dim"></div>
+      <div class="pv-el pv-reciter" id="pv-reciter"></div>
+      <div class="pv-el pv-surah" id="pv-surah"></div>
+      <div class="pv-el pv-arabic" id="pv-arabic"></div>
+      <div class="pv-el pv-translation" id="pv-translation"></div>
+    </div>
+    <p class="preview-caption" id="preview-caption"></p>
+  </div>
+
   <div id="preset-grid" class="preset-grid"></div>
 </section>
 
@@ -152,6 +171,7 @@
   </div>
 </footer>
 
+<script src="presets.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

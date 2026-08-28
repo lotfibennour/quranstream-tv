@@ -339,10 +339,90 @@ html[lang="en"] .section-title { font-family: var(--font-en); }
 
 /* ── Preset grid ────────────────────────────────────────── */
 
+/*
+ * The live preview.
+ *
+ * A replica of the app's display: the same 16:9 canvas, the same four panels at
+ * the same fractions of it. LAYOUT in src/design/presets.ts places them in
+ * pixels against 1920x1080; the percentages below are those numbers divided
+ * through, so the preview stays true at any width without a script measuring
+ * anything.
+ */
+.preview-stage {
+  max-width: 940px;
+  margin: 0 auto 2.75rem;
+}
+
+.preview-canvas {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 2px solid rgba(212, 175, 95, .5);
+  box-shadow: var(--shadow);
+  background: #000;
+  /* Panel geometry scales with the canvas, so radii and borders keep their
+     proportion the way they do on a real screen. */
+  container-type: inline-size;
+}
+
+.preview-bg,
+.preview-dim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.preview-bg { object-fit: cover; }
+.preview-dim { background: rgba(0, 0, 0, .1); }
+
+/* Each panel: absolute, positioned from LAYOUT, styled from the preset. */
+.pv-el {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0 1.5%;
+  text-align: center;
+  overflow: hidden;
+  /* The panel fill, border and radius are set from the preset at runtime. */
+  transition: background .35s, border-color .35s, border-radius .35s, color .35s;
+}
+
+/* x/1920, y/1080, w/1920, h/1080 — straight from LAYOUT. */
+.pv-reciter     { inset-inline-start: 7.29%;  top: 45.00%; width: 29.17%; height: 9.63%; }
+.pv-surah       { inset-inline-start: 63.54%; top: 45.00%; width: 29.17%; height: 9.63%; }
+.pv-arabic      { inset-inline-start: 7.29%;  top: 57.59%; width: 85.42%; height: 19.44%; }
+.pv-translation { inset-inline-start: 13.54%; top: 80.00%; width: 72.92%; height: 9.63%; }
+
+/* Type scales with the canvas width, so the preview reads the same at any size. */
+.pv-reciter, .pv-surah { font-size: clamp(.6rem, 2.1cqw, 1.05rem); font-weight: 600; }
+.pv-arabic {
+  font-family: var(--font-ar-display);
+  font-size: clamp(1rem, 4.4cqw, 2.4rem);
+  line-height: 1.7;
+}
+.pv-translation { font-size: clamp(.55rem, 1.85cqw, .95rem); }
+
+/* The highlighted word — the app's own behaviour, shown at rest. */
+.pv-word-on { color: var(--pv-highlight, #f6e6b4); }
+
+.preview-caption {
+  margin-block-start: .9rem;
+  text-align: center;
+  font-size: .92rem;
+  color: #4c6664;
+}
+
 .preset-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
   gap: 1rem;
+}
+
+/* The chosen preset, marked in the grid. */
+.preset[aria-pressed="true"] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold), var(--shadow);
 }
 
 .preset {
